@@ -31,7 +31,8 @@ Run the scripts in this order from the project root. Each step reads the output 
 | 7. Baseline logistic regression (models A and B) | `python src/model.py` | `data/processed/test_predictions.csv` |
 | 8. Random Forest and XGBoost (add `--tune` to rerun the grid searches) | `python src/tree_models.py` | `data/processed/test_predictions.csv` (all models) |
 
-Model metrics and calibration helpers are in `src/evaluate.py`.
+Model metrics, ROC and calibration helpers are in `src/evaluate.py`. The main xG model is `logit_A`
+(see `NOTES.md`, Day 5 decision).
 
 ## Notebooks
 
@@ -43,6 +44,7 @@ Model metrics and calibration helpers are in `src/evaluate.py`.
 | `04_game_state.ipynb` | Body part and game state: goal rates and checks |
 | `05_baseline_model.ipynb` | Logistic regression: coefficients, cross-validation, test results, calibration |
 | `06_tree_models.ipynb` | Random Forest and XGBoost: tuning, overfitting, monotone constraints, comparison with the logistic regression |
+| `07_model_comparison.ipynb` | ROC curves, calibration by type of shot, comparison of all models and the choice of the main model (`logit_A`) |
 
 The raw columns, tag ids and cleaning decisions are documented in `docs/data_dictionary.md`.
 

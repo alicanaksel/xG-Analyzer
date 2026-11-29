@@ -13,7 +13,7 @@
 
 import numpy as np
 import pandas as pd
-from sklearn.metrics import brier_score_loss, log_loss, roc_auc_score
+from sklearn.metrics import brier_score_loss, log_loss, roc_auc_score, roc_curve
 
 
 def evaluate(y_true, y_prob):
@@ -63,3 +63,47 @@ def plot_calibration(ax, table, label="model", color="#2a78d6"):
     ax.set_xlabel("Mean predicted xG")
     ax.set_ylabel("Real goal rate")
     ax.legend(frameon=False)
+
+
+def roc_points(y_true, y_prob):
+    """ROC curve as a table: for every xG threshold, the share of goals caught (tpr)
+    and the share of misses wrongly flagged (fpr)."""
+    fpr, tpr, thresholds = roc_curve(np.asarray(y_true, dtype=int), np.asarray(y_prob, dtype=float))
+    return pd.DataFrame({"threshold": thresholds, "fpr": fpr, "tpr": tpr})
+
+
+def plot_roc(ax, y_true, y_prob, label="model", color="#2a78d6", linestyle="-"):
+    """Draw one ROC curve on `ax`, with the AUC in the legend label."""
+    points = roc_points(y_true, y_prob)
+    auc = roc_auc_score(np.asarray(y_true, dtype=int), np.asarray(y_prob, dtype=float))
+    ax.plot(points["fpr"], points["tpr"], color=color, linestyle=linestyle, linewidth=2,
+            label=f"{label} (AUC {auc:.3f})")
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.set_xlabel("False positive rate (misses flagged as goals)")
+    ax.set_ylabel("True positive rate (goals caught)")
+
+
+def calibration_stats(y_true, y_prob, n_bins=10):
+    """Three numbers that summarise calibration.
+
+    slope      1 = ideal; < 1 predictions too extreme (overconfident), > 1 too timid
+    citl       calibration-in-the-large, 0 = ideal; > 0 xG too low overall, < 0 too high
+    ece        expected calibration error: average |predicted - real| over the bins,
+               weighted by bin size (0 = perfect)
+    slope: logistic regression of the real outcome on logit(xG).
+    citl: same, but with the slope fixed at 1 (logit(xG) as an offset).
+    """
+    import statsmodels.api as sm
+
+    y = np.asarray(y_true, dtype=int)
+    p = np.clip(np.asarray(y_prob, dtype=float), 1e-6, 1 - 1e-6)
+    logit_p = np.log(p / (1 - p))
+    binomial = sm.families.Binomial()
+
+    slope = sm.GLM(y, sm.add_constant(logit_p), family=binomial).fit().params[1]
+    citl = sm.GLM(y, np.ones_like(logit_p), family=binomial, offset=logit_p).fit().params[0]
+
+    table = calibration_table(y, p, n_bins=n_bins)
+    ece = np.average((table["mean_xg"] - table["goal_rate"]).abs(), weights=table["shots"])
+    return {"slope": slope, "citl": citl, "ece": ece}
