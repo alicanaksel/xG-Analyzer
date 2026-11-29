@@ -92,3 +92,14 @@ All missing values disappear once we keep only shots. Penalties and free-kick sh
 
 - `id`, `playerId`, `teamId`, `matchId`: to group xG by player, team or match
 - `matchPeriod`, `eventSec`: to order events in a match
+
+## 7. Player and team files
+
+`data/raw/players.json` and `teams.json` (same Figshare dataset), read by `src/names.py`.
+
+- `playerId` = `wyId` in `players.json`; `teamId` = `wyId` in `teams.json`.
+- Names are stored with escape codes (`M. \u00d6zil`); `names.py` decodes them (`M. Özil`) and removes soft hyphens.
+- `playerId` 0 is not in `players.json`: one Watford shot with no player. It is kept as `Unknown`.
+- `foot` (preferred foot: right 324, left 101, both 1 among the shooters) is not used yet; it could test whether
+  shots with the weaker foot score less.
+- 11 players shot for two clubs (mid-season moves); tables show the club with most of their shots (`n_teams` = 2).
