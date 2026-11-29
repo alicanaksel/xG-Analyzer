@@ -88,3 +88,19 @@ Daily notes and decisions.
 - **Known weaknesses:** misses the game-state effect (studied separately on Days 6-7); slightly overrates tap-ins under ~4 m; slightly overrates headers.
 - **Open door:** this is not final. `xg_logit_B` stays in `test_predictions.csv`, and the Day 6-7 code takes the xG column as a parameter (default `xg_logit_A`), so switching to B is a one-line change. Switch if the Day 6-7 analysis shows that game state distorts the player or team results.
 - **For Day 6:** `test_predictions.csv` covers only the test set (~20% of the season). Player analysis needs xG for every shot of the season.
+
+## 2026-11-29 - Day 6: player aggregation and tables (Hasan)
+- Downloaded `players.json` and `teams.json` (Figshare articles 7765196 and 7765310, same dataset) into `data/raw/` (not in Git; README updated). Added `src/names.py`: decodes escaped names (`M. Özil` -> `M. Özil`), keeps `playerId` 0 (one Watford shot) as `Unknown`. All 8,881 shots get a player and team name.
+- Added `src/season_xg.py` -> `data/processed/shots_xg.csv`: xG for **every shot of the season**, out-of-fold (5 folds by match, 76 matches each): each shot is predicted by models fitted on the other 4 folds. Open play: `logit_A` and `logit_B` (both kept: open door). Free kicks: free-kick goal rate of the other folds (~5%, only 18 goals: too few for a model). Penalties: penalty goal rate of the other folds (~70%).
+- Checks: goals/xG by type 1.00 (open play), 0.99 (free kicks), 0.99 (penalties). Against Ali's `test_predictions.csv`: correlation 0.999, mean difference 0.003 xG. Season-wide out-of-fold AUC is 0.781 (test set 0.798, which was a slightly easy set); 0.78 is the realistic number.
+- Added `src/aggregate.py` -> `data/processed/player_xg.csv`. `aggregate(shots, by, xg_col)` works for any grouping (players now, teams on Day 7). Main totals are **non-penalty** (open play + free kicks); penalties in `pens`, `pen_goals`, `pen_xg`; `z = (goals - xG) / sqrt(sum xG(1-xG))`. `check_totals` fails if the player table does not add up to the shot table. 11 players changed clubs mid-season: shown with the club of most of their shots (`n_teams`).
+- Real-world check: Salah 31 + 1 penalty = 32 league goals (correct). Kane 27 + 2 = 29 (real 30; the Stoke goal re-credited from Eriksen is probably still under Eriksen in the data).
+- `MIN_SHOTS = 30` for the rankings (Hasan's choice): 98 players, median 4.8 xG. Notebook `08_player_xg.ipynb`, figure 30.
+- Tables: most xG Kane 22.8, Salah 17.5, Sterling 14.3. Above xG (|z| > 2): Salah +13.5, Firmino +6.1, Mahrez +5.9, Sané +5.3, Coutinho +4.0. Below: Benteke -7.4 (9.4 xG, 2 goals), Richarlison -6.0. Lowest xG per shot: Xhaka, Shelvey, De Bruyne (long-range shooters).
+
+### Open-door check: model A vs B on players
+- Model B barely changes the player picture: rank correlation 0.995, average change 0.04 xG, largest about +-1 xG, largest move in the goals-minus-xG ranking 10 of 98 places.
+- The change follows game state (correlation 0.80 with the share of a player's shots taken while winning): with A, players of teams often ahead (Kane, Agüero, Sterling, Firmino) look up to about 1 goal better at finishing; players of teams often behind (Niasse, Diouf, King) slightly worse.
+- **Decision (Hasan): keep `logit_A`**; the effect is small next to the differences being interpreted.
+- **Warning for Ali (Day 6 analysis):** for players of teams that are often winning, up to about 1 goal of a positive goals-minus-xG can come from game state, not finishing (Firmino +6.1 with A, +5.4 with B). Check `xg_logit_B` before calling a top-team player a great finisher by 1-2 goals. With 98 players, about 5 are expected beyond |z| > 2 by chance alone.
+- Future idea: `foot` in `players.json` makes it possible to test the weaker-foot effect (Day 5 idea).

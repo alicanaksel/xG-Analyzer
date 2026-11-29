@@ -13,8 +13,10 @@ pip install -r requirements.txt
 
 On macOS, XGBoost also needs the OpenMP runtime: `brew install libomp`.
 
-The raw data is not in Git (too large). Download `events_England.json` from the Figshare
-dataset and put it in `data/raw/`.
+The raw data is not in Git (too large). Download these files from the Figshare dataset and put them in `data/raw/`:
+
+- `events_England.json` (inside `events.zip`)
+- `players.json` and `teams.json` (player and team names, used from step 10 on)
 
 ## Pipeline
 
@@ -30,9 +32,12 @@ Run the scripts in this order from the project root. Each step reads the output 
 | 6. Train/test split by match (open play, 20% test) | `python src/split.py` | `data/processed/train.csv`, `test.csv` |
 | 7. Baseline logistic regression (models A and B) | `python src/model.py` | `data/processed/test_predictions.csv` |
 | 8. Random Forest and XGBoost (add `--tune` to rerun the grid searches) | `python src/tree_models.py` | `data/processed/test_predictions.csv` (all models) |
+| 9. xG for every shot of the season (out-of-fold by match) | `python src/season_xg.py` | `data/processed/shots_xg.csv` |
+| 10. Player xG table (non-penalty totals, penalties apart) | `python src/aggregate.py` | `data/processed/player_xg.csv` |
 
 Model metrics, ROC and calibration helpers are in `src/evaluate.py`. The main xG model is `logit_A`
-(see `NOTES.md`, Day 5 decision).
+(see `NOTES.md`, Day 5 decision). `src/aggregate.py` sums xG for any grouping (`aggregate(shots, "team")`);
+the xG column is a parameter, so model B is one argument away (`xg_col="xg_logit_B"`).
 
 ## Notebooks
 
@@ -45,6 +50,7 @@ Model metrics, ROC and calibration helpers are in `src/evaluate.py`. The main xG
 | `05_baseline_model.ipynb` | Logistic regression: coefficients, cross-validation, test results, calibration |
 | `06_tree_models.ipynb` | Random Forest and XGBoost: tuning, overfitting, monotone constraints, comparison with the logistic regression |
 | `07_model_comparison.ipynb` | ROC curves, calibration by type of shot, comparison of all models and the choice of the main model (`logit_A`) |
+| `08_player_xg.ipynb` | Player xG tables: most chances, goals above/below xG, xG per shot, model A vs B check |
 
 The raw columns, tag ids and cleaning decisions are documented in `docs/data_dictionary.md`.
 
