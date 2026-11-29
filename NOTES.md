@@ -68,3 +68,23 @@ Daily notes and decisions.
 - Permutation importance (test): distance first for logit_A, xgb and xgb_mono; the Random Forest puts angle slightly ahead of distance because it spreads the information over the two correlated features. Header and counter attack follow in all models.
 - Recommendation: keep `logit_A` as the main xG model (as good as the trees, smooth, monotone, explainable with odds ratios). `xgb_mono` is the best alternative if a tree model is wanted.
 - For Hasan (Day 5 analysis): `data/processed/test_predictions.csv` now has `xg_baseline`, `xg_logit_A`, `xg_logit_B`, `xg_rf`, `xg_xgb`, `xg_xgb_mono`. Figures 22-26 added.
+
+## 2026-11-29 - Day 5: ROC, calibration and model comparison (Hasan)
+- Added `notebooks/07_model_comparison.ipynb` and figures 27-29. Added `roc_points`, `plot_roc` and `calibration_stats` (slope, calibration-in-the-large, ECE) to `src/evaluate.py`. All on the same 1,696 test shots (`test_predictions.csv`).
+- ROC (`27_roc_curves.png`): the five curves almost overlap. AUC logit_B 0.804, logit_A 0.798, rf 0.795, xgb 0.794, xgb_mono 0.794. Bootstrap by match: tree-vs-logit_A AUC differences all contain 0; logit_B is really better (+0.006, 95% CI +0.002 to +0.011).
+- Threshold view (logit_A): shots with xG >= 0.10 are 37% of shots but hold 81% of goals; shots with xG >= 0.30 score 46.5%.
+- Why the curves overlap: same four features, smooth one-direction effects, no useful interactions. The limit is the information in the data, not the model. Missing information known before the shot: goalkeeper and defender positions, the player's stronger foot (in Wyscout `players.json`). Shot power is post-shot information and does not belong in xG.
+- Calibration: all models well calibrated (slope 1.02-1.08, ECE 1.1-1.6 points, about 4% more xG than goals). By body part, attack type and distance every model stays inside the expected noise (2 sd). Headers get slightly too much xG in every model (goals/xG 0.81-0.90): the model knows a shot is a header, not how hard the header was (flight of the ball, timing, a challenging defender).
+- Game state is the only clear calibration miss: test losing 35 goals vs 57 xG (z = -3.3); train (out-of-fold) winning 1.19 (z = +3.1). The size is partly chance, the direction is the same in both sets: leading teams outscore their xG relative to trailing teams. logit_B corrects part of it.
+- Comparison (`29_xg_agreement.png`): CV log loss logit_B 0.2922, xgb_mono 0.2926, logit_A 0.2928, xgb 0.2929, rf 0.2934; differences are ~10x smaller than the fold-to-fold spread. Shot by shot the models agree (r ~0.98, median gap 0.013 xG). The largest gaps are tap-ins under ~4 m: logit_A up to 0.96, trees ~0.70 (train goal rate 67.8%), so logit_A slightly overrates tap-ins; too few shots to matter for totals. Player xG totals (54 players in test) correlate 0.98-0.99 across models.
+
+### Decision: main xG model = logit_A (agreed by Hasan and Ali)
+- **Chosen:** `logit_A` (distance, angle, header, counter_attack).
+- **Why:**
+  1. As good as the tree models: no real difference in log loss or AUC (CV and bootstrap).
+  2. Follows football logic: further away never gives more xG, a wider angle never gives less (0 monotonicity breaks; Random Forest 58).
+  3. Explainable: every effect is an odds ratio (+5 m x0.57, header x0.43, counter attack x2.26).
+  4. xG should measure **chance quality**. `logit_B` is slightly better (log loss -0.0021, AUC +0.006, both real), but it puts the score inside xG: the same chance would get more xG when winning, which mixes match situation into the player and team analysis.
+- **Known weaknesses:** misses the game-state effect (studied separately on Days 6-7); slightly overrates tap-ins under ~4 m; slightly overrates headers.
+- **Open door:** this is not final. `xg_logit_B` stays in `test_predictions.csv`, and the Day 6-7 code takes the xG column as a parameter (default `xg_logit_A`), so switching to B is a one-line change. Switch if the Day 6-7 analysis shows that game state distorts the player or team results.
+- **For Day 6:** `test_predictions.csv` covers only the test set (~20% of the season). Player analysis needs xG for every shot of the season.
