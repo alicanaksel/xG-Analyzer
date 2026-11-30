@@ -13,9 +13,10 @@ pip install -r requirements.txt
 
 On macOS, XGBoost also needs the OpenMP runtime: `brew install libomp`.
 
-`events_England.json` is not in Git (too large): download `events.zip` from the Figshare dataset and put
-`events_England.json` in `data/raw/`. The small raw files `players.json` and `teams.json` (player and team names,
-used from step 10 on) are in Git. Processed files in `data/processed/` are not; rebuild them with the pipeline.
+The raw data is not in Git (too large). Download these files from the Figshare dataset and put them in `data/raw/`:
+
+- `events_England.json` (inside `events.zip`)
+- `players.json` and `teams.json` (player and team names, used from step 10 on)
 
 ## Pipeline
 

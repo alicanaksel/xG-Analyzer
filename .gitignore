@@ -3,8 +3,7 @@ data/raw/*
 data/processed/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
-!data/raw/players.json
-!data/raw/teams.json
+!data/processed/player_xg.csv
 events/
 
 # Python
