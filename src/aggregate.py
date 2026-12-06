@@ -89,9 +89,13 @@ def aggregate(shots, by, xg_col=MAIN_XG):
 
 
 def main_team(shots):
-    """Team each player took most of his shots for (a few players moved clubs mid-season)."""
+    """Team each player took most of his shots for (a few players moved clubs mid-season).
+
+    Ties (same number of shots for two clubs, e.g. Mangala) go to the first team name in
+    alphabetical order, so the result is the same on every computer.
+    """
     counts = shots.groupby(["playerId", "team"]).size().rename("n").reset_index()
-    top = counts.sort_values("n", ascending=False).drop_duplicates("playerId")
+    top = counts.sort_values(["n", "team"], ascending=[False, True]).drop_duplicates("playerId")
     teams = shots.groupby("playerId")["team"].nunique().rename("n_teams")
     return top.set_index("playerId")[["team"]].join(teams)
 
@@ -122,7 +126,9 @@ if __name__ == "__main__":
     shots = load_shots()
     players = player_table(shots)
     check_totals(shots, players)
-    players.to_csv(OUT_PATH, index=False)
+    # 6 decimals: the last digits of a float sum differ between computers, so an unrounded
+    # file shows as "modified" in Git after every run even when nothing really changed.
+    players.round(6).to_csv(OUT_PATH, index=False)
 
     cols = ["player", "team", "shots", "goals", "xg", "goals_minus_xg", "z", "pens", "pen_goals"]
     print("Top 10 by non-penalty xG:")

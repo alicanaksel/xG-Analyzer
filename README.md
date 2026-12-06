@@ -34,6 +34,7 @@ Run the scripts in this order from the project root. Each step reads the output 
 | 8. Random Forest and XGBoost (add `--tune` to rerun the grid searches) | `python src/tree_models.py` | `data/processed/test_predictions.csv` (all models) |
 | 9. xG for every shot of the season (out-of-fold by match) | `python src/season_xg.py` | `data/processed/shots_xg.csv` |
 | 10. Player xG table (non-penalty totals, penalties apart) | `python src/aggregate.py` | `data/processed/player_xg.csv` |
+| 11. Finishing analysis: luck vs skill (simulation, shrinkage) | `python src/finishing.py` | `data/processed/player_finishing.csv` |
 
 Model metrics, ROC and calibration helpers are in `src/evaluate.py`. The main xG model is `logit_A`
 (see `NOTES.md`, Day 5 decision). `src/aggregate.py` sums xG for any grouping (`aggregate(shots, "team")`);
@@ -51,6 +52,7 @@ the xG column is a parameter, so model B is one argument away (`xg_col="xg_logit
 | `06_tree_models.ipynb` | Random Forest and XGBoost: tuning, overfitting, monotone constraints, comparison with the logistic regression |
 | `07_model_comparison.ipynb` | ROC curves, calibration by type of shot, comparison of all models and the choice of the main model (`logit_A`) |
 | `08_player_xg.ipynb` | Player xG tables: most chances, goals above/below xG, xG per shot, model A vs B check |
+| `09_player_analysis.ipynb` | Luck or finishing skill? Simulation against pure luck, split-half stability, shrinkage of goals - xG, shot zones, lucky/unlucky verdict |
 
 The raw columns, tag ids and cleaning decisions are documented in `docs/data_dictionary.md`.
 
