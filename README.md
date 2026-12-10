@@ -18,6 +18,9 @@ The raw data is not in Git (too large). Download these files from the Figshare d
 - `events_England.json` (inside `events.zip`)
 - `players.json` and `teams.json` (player and team names, used from step 10 on)
 
+If `players.json` / `teams.json` disappear after a `git pull` (they were briefly tracked in Git, PR #12-#13), restore them
+from history: `git show 7ca39a9:data/raw/players.json > data/raw/players.json` (same for `teams.json`).
+
 ## Pipeline
 
 Run the scripts in this order from the project root. Each step reads the output of the previous one.
@@ -55,10 +58,12 @@ the xG column is a parameter, so model B is one argument away (`xg_col="xg_logit
 | `08_player_xg.ipynb` | Player xG tables: most chances, goals above/below xG, xG per shot, model A vs B check |
 | `09_player_analysis.ipynb` | Luck or finishing skill? Simulation against pure luck, split-half stability, shrinkage of goals - xG, shot zones, lucky/unlucky verdict |
 | `10_team_xg.ipynb` | Team xG: check against the real table, attack vs defence map, points vs expected points, team finishing and goalkeeping, game state, hand-over to Hasan |
+| `11_team_profiles.ipynb` | Team attack/defence profiles: volume vs quality, style, where over/under-performance comes from (finishing, defenders, goalkeeper), profile cards and team types |
 
 The raw columns, tag ids and cleaning decisions are documented in `docs/data_dictionary.md`.
 
-Figures are saved to `reports/figures/`. Daily notes and decisions are in `NOTES.md`.
+Figures are saved to `reports/figures/`; the team profile cards are in `reports/team_profiles.md`.
+Daily notes and decisions are in `NOTES.md`.
 
 ## Columns in `shots_game_state.csv`
 
