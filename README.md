@@ -39,6 +39,7 @@ Run the scripts in this order from the project root. Each step reads the output 
 | 10. Player xG table (non-penalty totals, penalties apart) | `python src/aggregate.py` | `data/processed/player_xg.csv` |
 | 11. Finishing analysis: luck vs skill (simulation, shrinkage) | `python src/finishing.py` | `data/processed/player_finishing.csv` |
 | 12. Team xG: attack, defence, expected points (model A and B) | `python src/team_xg.py` | `data/processed/team_xg.csv` |
+| 13. K-Means team clusters (k = 3, k = 4 kept; bootstrap stability) | `python src/clusters.py` | `data/processed/team_clusters.csv` |
 
 Model metrics, ROC and calibration helpers are in `src/evaluate.py`. The main xG model is `logit_A`
 (see `NOTES.md`, Day 5 decision). `src/aggregate.py` sums xG for any grouping (`aggregate(shots, "team")`);
@@ -59,6 +60,7 @@ the xG column is a parameter, so model B is one argument away (`xg_col="xg_logit
 | `09_player_analysis.ipynb` | Luck or finishing skill? Simulation against pure luck, split-half stability, shrinkage of goals - xG, shot zones, lucky/unlucky verdict |
 | `10_team_xg.ipynb` | Team xG: check against the real table, attack vs defence map, points vs expected points, team finishing and goalkeeping, game state, hand-over to Hasan |
 | `11_team_profiles.ipynb` | Team attack/defence profiles: volume vs quality, style, where over/under-performance comes from (finishing, defenders, goalkeeper), profile cards and team types |
+| `12_team_clusters.ipynb` | K-Means clustering of team profiles: feature choice, scaling, choice of k against shuffled data, cluster centres, seed and bootstrap stability, k = 4 open door, facts for the interpretation |
 
 The raw columns, tag ids and cleaning decisions are documented in `docs/data_dictionary.md`.
 
@@ -82,3 +84,16 @@ Daily notes and decisions are in `NOTES.md`.
 | `goals_for`, `goals_against` | Goals of the shooting team / the opponent before the shot (own goals included) |
 | `score_diff` | `goals_for - goals_against` |
 | `game_state` | `winning`, `drawing` or `losing` at the moment of the shot |
+
+## Columns in `team_clusters.csv`
+
+| Column | Meaning |
+|---|---|
+| `team` | Team name |
+| `shot_share`, `xga_per_shot`, `header_xg_share` | The three clustering features (non-penalty shots) |
+| `cluster` | K-Means cluster with k = 3 (main model), numbered by centre `shot_share` (1 = highest) |
+| `silhouette` | How well the team sits in its cluster (+1 well inside, 0 on the border, < 0 closer to another cluster) |
+| `dist_to_centre` | Distance to its own cluster centre (z units) |
+| `cluster_k4` | Cluster with k = 4 (open door) |
+| `with_mates`, `with_others` | Bootstrap by match (500 replays): share of replays in the same cluster as its own cluster mates / the other teams |
+| `stability` | `core` (with_mates >= 0.8), `member` (0.6-0.8) or `borderline` (< 0.6) |

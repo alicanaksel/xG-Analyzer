@@ -5,6 +5,7 @@ data/processed/*
 !data/processed/.gitkeep
 !data/processed/player_xg.csv
 !data/processed/team_xg.csv
+!data/processed/team_clusters.csv
 events/
 
 # Python
