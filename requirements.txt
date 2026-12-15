@@ -6,3 +6,5 @@ scikit-learn>=1.5
 scipy>=1.13
 statsmodels>=0.14
 xgboost>=2.0
+streamlit>=1.50
+plotly>=6.0

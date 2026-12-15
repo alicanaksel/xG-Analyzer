@@ -1,6 +1,6 @@
-"""Football interpretation of the K-Means team clusters (Day 8, Ali).
+"""Football interpretation of the K-Means team clusters (Day 8, Alican).
 
-Reads Hasan's `team_clusters.csv` and Ali's `team_xg.csv`; clustering code in
+Reads Hasan's `team_clusters.csv` and Alican's `team_xg.csv`; clustering code in
 `clusters.py` is reused unchanged. Run with src/ on the path (like the other modules).
 """
 
@@ -19,7 +19,7 @@ from team_xg import OUT_PATH as TEAM_FILE
 BASE = Path(__file__).resolve().parent.parent
 PROFILES_PATH = BASE / "reports" / "team_profiles.md"
 
-# Names for the report (Ali's reading, notebook 13)
+# Names for the report (Alican's reading, notebook 13)
 CLUSTER_NAMES = {
     1: "Dominant",
     2: "Open defence",
