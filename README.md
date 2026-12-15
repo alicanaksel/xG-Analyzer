@@ -21,6 +21,31 @@ The raw data is not in Git (too large). Download these files from the Figshare d
 If `players.json` / `teams.json` disappear after a `git pull` (they were briefly tracked in Git, PR #12-#13), restore them
 from history: `git show 7ca39a9:data/raw/players.json > data/raw/players.json` (same for `teams.json`).
 
+## App
+
+An interactive Streamlit app shows the results: an xG calculator, shot maps, player and team tables and the team
+styles. Start it from the project root:
+
+```bash
+streamlit run app/streamlit_app.py
+```
+
+It reads the files of the pipeline below (`shots_xg.csv` and the raw `players.json` / `teams.json` for the shot
+pages, `events_England.csv` for opponents and match results; `team_xg.csv`, `team_clusters.csv`, `player_xg.csv`
+are in Git). A page that misses a file says which script creates it. `player_finishing.csv` (step 11) is optional
+and adds the luck-vs-skill columns.
+
+| Page | What it shows |
+|---|---|
+| Home | Season in numbers, highlights computed from the data, links to every page, method and glossary |
+| xG calculator | xG of a shot from any position (quick picks, header, counter attack), the four situations at the same spot, the model's xG map and real shots nearby |
+| Shot map | Every shot, filtered by team (taken or conceded), player and more filters (type, body part, game state, minute); tabs for the map with zones and biggest chances, the full shot list (CSV download) and goals vs xG by period |
+| Players | Goals vs xG chart, table with the luck-vs-skill verdict (Day 6, CSV download), player profile with verdict, rank among the players shown, zones and shot map |
+| Teams | League table, points vs xPts, attack vs defence, team profile with the season round by round (5-match xG average), all 38 matches and shot maps (Day 7) |
+| Team styles | The K-Means groups and what they mean (Day 8) |
+
+Every table can be downloaded as CSV; filters sit above the charts; hover any point or shot for the details.
+
 ## Pipeline
 
 Run the scripts in this order from the project root. Each step reads the output of the previous one.
