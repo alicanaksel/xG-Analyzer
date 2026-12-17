@@ -87,11 +87,12 @@ the xG column is a parameter, so model B is one argument away (`xg_col="xg_logit
 | `11_team_profiles.ipynb` | Team attack/defence profiles: volume vs quality, style, where over/under-performance comes from (finishing, defenders, goalkeeper), profile cards and team types |
 | `12_team_clusters.ipynb` | K-Means clustering of team profiles: feature choice, scaling, choice of k against shuffled data, cluster centres, seed and bootstrap stability, k = 4 open door, facts for the interpretation |
 | `13_cluster_interpretation.ipynb` | What the clusters mean: cluster names, what they share beyond the 3 features, two styles with the same level (clusters 2 and 3), points and points - xPts by cluster, teams between clusters, k = 3 vs k = 4 (aerial sub-type), comparison with the team types (helpers in `src/cluster_report.py`) |
+| `14_shot_maps.ipynb` | Shot maps (mplsoccer): where shots and goals come from, the xG model and its calibration on the pitch, four player finishing profiles, shots conceded by team style (helpers in `src/shot_maps.py`; needs `player_finishing.csv` from step 11) |
 
 The raw columns, tag ids and cleaning decisions are documented in `docs/data_dictionary.md`.
 
 Figures are saved to `reports/figures/`; the team profile cards are in `reports/team_profiles.md`, the cluster
-summary in `reports/team_clusters.md`.
+summary in `reports/team_clusters.md`, the proposed figures for the report in `reports/report_figures.md`.
 Daily notes and decisions are in `NOTES.md`.
 
 ## Columns in `shots_game_state.csv`

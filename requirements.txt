@@ -8,3 +8,4 @@ statsmodels>=0.14
 xgboost>=2.0
 streamlit>=1.50
 plotly>=6.0
+mplsoccer>=1.8
