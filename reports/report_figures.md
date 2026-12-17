@@ -1,6 +1,7 @@
 # Figures for the final report
 
-Proposed by Hasan on Day 9 (chart polish) for the Day 10 report and presentation; Alican can change it.
+Proposed by Hasan on Day 9 (chart polish) for the Day 10 report and presentation; reviewed and approved by
+Alican (one fix: the note at the end named `12`, which is not in the list; `16` is the distance figure in metres).
 All files are in `reports/figures/`. The other figures stay in their notebooks as the record of each day.
 
 | # | Figure | Section | What it shows |
@@ -26,4 +27,4 @@ All files are in `reports/figures/`. The other figures stay in their notebooks a
 | 19 | `53_cluster_shots_conceded.png` | Team styles | Two roads to the same xG: deep block concedes extra long shots, open defence more six-yard shots |
 
 Not in the list on purpose: the early pitch drawings (`02`, `10`, `21`, `26`) and distance in % of the pitch
-(`04`, `06`, `07`) are replaced by `50`, `51` and `12`.
+(`04`, `06`, `07`) are replaced by `50`, `51` and `16` (goal rate by distance in metres, foot and header).
