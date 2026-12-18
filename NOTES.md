@@ -195,3 +195,11 @@ Daily notes and decisions.
   - Minimum zone size (>= 30 shots and >= 5 expected goals) and half-integer zone edges.
   - Player readings (Salah finishing, Kane volume, Benteke bad luck, Coutinho long shots) match the Day 6 tables (`player_finishing.csv`, same shrunk values as the app).
 - **One caveat for the report:** "a weak team should choose a deep block against big teams and an open game against equals" is a reading, not a result. The clusters describe whole seasons, not single matches, and the clean-sheet gain is small (28.8% vs 26.8% modelled). It belongs in the discussion, worded as a suggestion.
+
+## 2026-12-18 - Day 10: final report and README (Hasan)
+- Added `reports/findings.md`: the final report (data, model, players, teams, team styles, limitations, discussion, future work) with the 19 approved figures of `reports/report_figures.md`. No new numbers: everything comes from the notebooks and these notes. Alican's two conditions kept: the tight-angle miss is "a strong tendency, not proof"; the deep-block idea is in the discussion as a suggestion.
+- **Main message (Hasan):** where and how often a player or team shoots matters much more than how well they finish (players: split-half r 0.68 vs 0.07, I2 0.26; big teams win on volume). For teams finishing is more visible (I2 ~0.5), so the report says "small for players, larger for teams".
+- **Discussion (Hasan):** use the analysis to read how the next opponent and its players play; trust the defensive style and the players' chance quality, not goals - xG. Recruitment (judge strikers by their chances) added as a suggestion, not tested. Deep block: agreed with Alican, a suggestion that needs a match-level test.
+- **Future work (Hasan):** first the positions of the goalkeeper and defenders (freeze-frame / tracking data); then the next season as the real test of finishing skill; smaller: stronger foot, free-kick model, other leagues.
+- README: "work in progress" removed, main findings and a link to the report added.
+- **Reproducibility check:** the whole pipeline (13 scripts, ~2.5 minutes) re-run from the raw JSON: 11 of 12 outputs byte-identical; `test_predictions.csv` differs only in `xg_rf` by at most 1e-16 (float noise).

@@ -1,7 +1,21 @@
 # xG-Analyzer
 
 An expected goals (xG) model for the 2017/18 Premier League, built on the public Wyscout
-event data (Pappalardo et al., Figshare). Work in progress.
+event data (Pappalardo et al., Figshare).
+
+## Main findings
+
+- **Where and how often a player or team shoots matters much more than how well they finish.** Chance quality
+  repeats over a season (r 0.68 between halves), finishing barely does (r 0.07); only Salah stands out as a clearly
+  better finisher.
+- **A simple model is enough:** logistic regression on distance, angle, header and counter attack is as good as
+  Random Forest and XGBoost (AUC ~0.80) and is the main model (`logit_A`).
+- **Big teams win on volume** (more shots, not better ones); defences differ in both volume and quality.
+- **Three team styles** (K-Means): dominant, open defence and deep block; the last two reach the same level by
+  opposite roads.
+- **Limitations:** one season; no goalkeeper or defender positions (tight-angle shots are overrated).
+
+The full report is [`reports/findings.md`](reports/findings.md).
 
 ## Setup
 
@@ -91,7 +105,7 @@ the xG column is a parameter, so model B is one argument away (`xg_col="xg_logit
 
 The raw columns, tag ids and cleaning decisions are documented in `docs/data_dictionary.md`.
 
-Figures are saved to `reports/figures/`; the team profile cards are in `reports/team_profiles.md`, the cluster
+The final report is `reports/findings.md`. Figures are saved to `reports/figures/`; the team profile cards are in `reports/team_profiles.md`, the cluster
 summary in `reports/team_clusters.md`, the proposed figures for the report in `reports/report_figures.md`.
 Daily notes and decisions are in `NOTES.md`.
 
